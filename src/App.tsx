@@ -12,19 +12,26 @@ import Footer from './components/Footer';
 const App: React.FC = () => {
   // Estado para la búsqueda global conectada entre Header y Catálogo
   const [searchQuery, setSearchQuery] = useState<string>("");
+  // Estado para la categoría seleccionada desde el desplegable del Header
+  const [headerCategory, setHeaderCategory] = useState<string>("");
 
   return (
     <>
-      <Header onSearchSubmit={(query) => setSearchQuery(query)} />
+      <Header
+        onSearchSubmit={(query) => setSearchQuery(query)}
+        onCategorySelect={(categoryId) => setHeaderCategory(categoryId)}
+      />
       <Routes>
-        <Route 
-          path="/" 
+        <Route
+          path="/"
           element={
-            <Home 
-              searchQuery={searchQuery} 
-              onClearSearch={() => setSearchQuery("")} 
+            <Home
+              searchQuery={searchQuery}
+              onClearSearch={() => setSearchQuery("")}
+              selectedCategory={headerCategory}
+              onCategoryChange={setHeaderCategory}
             />
-          } 
+          }
         />
         <Route path="/sorteos" element={<Sorteos />} />
         <Route path="/*" element={<Navigate to="/" />} />

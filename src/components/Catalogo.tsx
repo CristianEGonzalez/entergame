@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import ContactModal from "./ContactModal";
 import ProductModal from "./ProductModal";
 import CatalogFilters from "./CatalogFilters";
@@ -21,9 +21,16 @@ interface Product {
 interface CatalogoProps {
   searchQuery?: string;
   onClearSearch?: () => void;
+  selectedCategory?: string;
+  onCategoryChange?: (category: string) => void;
 }
 
-const Catalogo: React.FC<CatalogoProps> = ({ searchQuery = "", onClearSearch }) => {
+const Catalogo: React.FC<CatalogoProps> = ({
+  searchQuery = "",
+  onClearSearch,
+  selectedCategory,
+  onCategoryChange,
+}) => {
   const [contactOpen, setContactOpen] = useState<boolean>(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -38,6 +45,32 @@ const Catalogo: React.FC<CatalogoProps> = ({ searchQuery = "", onClearSearch }) 
 
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState<boolean>(false);
   const [isCatalogInView, setIsCatalogInView] = useState<boolean>(false);
+
+  const scrollToCatalogoTop = useCallback(() => {
+    const catalogoElement = document.getElementById("catalogo");
+    if (catalogoElement) {
+      catalogoElement.scrollIntoView({ behavior: "smooth" });
+    }
+  }, []);
+
+  const handleDesktopSelect = useCallback(
+    (category: string, platform: string) => {
+      setAppliedCategory(category);
+      setAppliedPlatform(platform);
+      setTempCategory(category);
+      setTempPlatform(platform);
+      scrollToCatalogoTop();
+    },
+    [scrollToCatalogoTop]
+  );
+
+  useEffect(() => {
+    if (!selectedCategory) return;
+    handleDesktopSelect(selectedCategory, appliedPlatform);
+    if (onCategoryChange) {
+      onCategoryChange("");
+    }
+  }, [selectedCategory, appliedPlatform, handleDesktopSelect, onCategoryChange]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -91,29 +124,14 @@ const Catalogo: React.FC<CatalogoProps> = ({ searchQuery = "", onClearSearch }) 
         setProducts([]);
         setLoading(false);
       });
-  }, []);
-
-  const scrollToCatalogoTop = () => {
-    const catalogoElement = document.getElementById("catalogo");
-    if (catalogoElement) {
-      catalogoElement.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  }, [SHEET_API_URL]);
 
   const hasUnappliedFilters = tempPlatform !== appliedPlatform || tempCategory !== appliedCategory;
 
   const handleApplyFilters = () => {
     setAppliedPlatform(tempPlatform);
     setAppliedCategory(tempCategory);
-    setIsMobileFilterOpen(false); 
-    scrollToCatalogoTop(); 
-  };
-
-  const handleDesktopSelect = (category: string, platform: string) => {
-    setAppliedCategory(category);
-    setAppliedPlatform(platform);
-    setTempCategory(category);
-    setTempPlatform(platform);
+    setIsMobileFilterOpen(false);
     scrollToCatalogoTop();
   };
 
@@ -144,8 +162,8 @@ const Catalogo: React.FC<CatalogoProps> = ({ searchQuery = "", onClearSearch }) 
   );
 
   const filteredProducts = validProducts.filter((product) => {
-    const matchesPlatform = 
-      appliedPlatform === "Todas" || 
+    const matchesPlatform =
+      appliedPlatform === "Todas" ||
       (product.platform || "").trim().toLowerCase() === appliedPlatform.toLowerCase();
 
     const productCat = (product.category || "").trim().toLowerCase();
@@ -160,8 +178,8 @@ const Catalogo: React.FC<CatalogoProps> = ({ searchQuery = "", onClearSearch }) 
       matchesCategory = productCat === appliedCategory.toLowerCase();
     }
 
-    const matchesSearch = 
-      !searchQuery || 
+    const matchesSearch =
+      !searchQuery ||
       searchQuery.trim() === "" ||
       product.title.toLowerCase().includes(searchQuery.toLowerCase());
 
@@ -212,8 +230,7 @@ const Catalogo: React.FC<CatalogoProps> = ({ searchQuery = "", onClearSearch }) 
 
   return (
     <>
-      <section id="catalogo" className="relative w-full bg-[#201229] px-4 py-24 font-sans lg:px-8"> 
-        
+      <section id="catalogo" className="relative w-full bg-[#201229] px-4 py-24 font-sans lg:px-8">
         <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-40">
           <div className="absolute inset-0 bg-linear-to-b from-transparent via-brand-purple/20 to-transparent bg-size-[100%_800px]" />
         </div>
@@ -252,9 +269,9 @@ const Catalogo: React.FC<CatalogoProps> = ({ searchQuery = "", onClearSearch }) 
 
           <div className="w-full flex flex-col lg:flex-row gap-8 items-start">
             <aside className="hidden lg:flex w-72 shrink-0 bg-gray-50/95 border border-gray-200/80 rounded-lg p-6 shadow-xs sticky top-24 flex-col max-h-[calc(100vh-7rem)] overflow-y-auto">
-              <CatalogFilters 
-                {...sharedFilterProps} 
-                isMobile={false} 
+              <CatalogFilters
+                {...sharedFilterProps}
+                isMobile={false}
                 setTempCategory={(cat) => handleDesktopSelect(cat, appliedPlatform)}
                 setTempPlatform={(plat) => handleDesktopSelect(appliedCategory, plat)}
               />
@@ -265,7 +282,7 @@ const Catalogo: React.FC<CatalogoProps> = ({ searchQuery = "", onClearSearch }) 
                 <span className="text-xs font-medium text-gray-500">
                   Mostrando <strong className="text-gray-900">{filteredProducts.length}</strong> artículos
                 </span>
-                
+
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => setIsMobileFilterOpen(true)}
@@ -280,7 +297,12 @@ const Catalogo: React.FC<CatalogoProps> = ({ searchQuery = "", onClearSearch }) 
                   <div className="hidden sm:flex items-center gap-2">
                     <span className="text-xs text-gray-400">Filtro aplicado:</span>
                     <span className="text-xs font-bold bg-white border border-gray-200 px-3 py-1 rounded-full text-red-600 shadow-2xs">
-                      {appliedCategory === "todas" ? "General" : appliedCategory === "oferta" ? "Ofertas Especiales" : appliedCategory} {appliedPlatform !== "Todas" ? `• ${appliedPlatform}` : ""}
+                      {appliedCategory === "todas"
+                        ? "General"
+                        : appliedCategory === "oferta"
+                        ? "Ofertas Especiales"
+                        : appliedCategory}{" "}
+                      {appliedPlatform !== "Todas" ? `• ${appliedPlatform}` : ""}
                     </span>
                   </div>
                 </div>
@@ -293,9 +315,13 @@ const Catalogo: React.FC<CatalogoProps> = ({ searchQuery = "", onClearSearch }) 
                 </div>
               ) : filteredProducts.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-24 text-center bg-gray-50/50 rounded-3xl border border-dashed border-gray-200">
-                  <p className="text-base font-semibold text-gray-700 mb-2">No se encontraron productos con estos filtros o búsqueda.</p>
-                  <p className="text-xs text-gray-400 mb-6">Probá seleccionando otras categorías o limpiando la búsqueda.</p>
-                  <button 
+                  <p className="text-base font-semibold text-gray-700 mb-2">
+                    No se encontraron productos con estos filtros o búsqueda.
+                  </p>
+                  <p className="text-xs text-gray-400 mb-6">
+                    Probá seleccionando otras categorías o limpiando la búsqueda.
+                  </p>
+                  <button
                     onClick={handleResetFilters}
                     className="bg-gray-900 text-white font-bold text-xs px-6 py-3 rounded-xl shadow-md hover:bg-black transition-all cursor-pointer"
                   >
@@ -315,7 +341,9 @@ const Catalogo: React.FC<CatalogoProps> = ({ searchQuery = "", onClearSearch }) 
                               <h3 className="text-lg font-bold tracking-tight text-white text-shadow-lg text-shadow-brand-magenta flex items-center gap-2">
                                 <span>{cat.icon}</span> {cat.title}
                               </h3>
-                              <span className="text-xs font-semibold text-gray-400">{cat.items.length} disponibles</span>
+                              <span className="text-xs font-semibold text-gray-400">
+                                {cat.items.length} disponibles
+                              </span>
                             </div>
                             <ProductGrid items={cat.items} onSelectProduct={handleSelectProduct} />
                           </div>
@@ -329,10 +357,17 @@ const Catalogo: React.FC<CatalogoProps> = ({ searchQuery = "", onClearSearch }) 
 
           <div className="mt-16 flex w-full flex-col items-center justify-between gap-6 rounded-3xl border border-gray-100 bg-gray-50/60 p-8 md:flex-row md:p-10 md:text-left text-center">
             <div>
-              <h3 className="mb-2 text-xl font-bold tracking-tight text-gray-900 md:text-2xl">¿No encontrás lo que buscás?</h3>
-              <p className="max-w-xl text-sm md:text-base font-normal text-gray-600">Traemos productos a pedido todas las semanas. Escribinos para consultar por lo que quieras que nosotros nos encargamos.</p>
+              <h3 className="mb-2 text-xl font-bold tracking-tight text-gray-900 md:text-2xl">
+                ¿No encontrás lo que buscás?
+              </h3>
+              <p className="max-w-xl text-sm md:text-base font-normal text-gray-600">
+                Traemos productos a pedido todas las semanas. Escribinos para consultar por lo que quieras que nosotros nos encargamos.
+              </p>
             </div>
-            <button onClick={() => setContactOpen(true)} className="shrink-0 transform rounded-xl bg-gray-900 px-8 py-3.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-black cursor-pointer">
+            <button
+              onClick={() => setContactOpen(true)}
+              className="shrink-0 transform rounded-xl bg-gray-900 px-8 py-3.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-black cursor-pointer"
+            >
               Consultar Stock
             </button>
           </div>
@@ -359,21 +394,21 @@ const Catalogo: React.FC<CatalogoProps> = ({ searchQuery = "", onClearSearch }) 
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-bold text-gray-900 text-sm">Filtrar catálogo</h3>
-                <button 
+                <button
                   onClick={() => setIsMobileFilterOpen(false)}
                   className="text-gray-400 hover:text-gray-700 font-bold p-1.5 bg-gray-100 rounded-full text-xs cursor-pointer"
                 >
                   ✕
                 </button>
               </div>
-              
+
               <CatalogFilters {...sharedFilterProps} isMobile={true} />
             </div>
           </div>
         </div>
       )}
 
-      <ProductModal 
+      <ProductModal
         isOpen={isProductModalOpen}
         onClose={() => setIsProductModalOpen(false)}
         product={selectedProduct}

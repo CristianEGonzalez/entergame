@@ -9,17 +9,25 @@ import Faq from "../components/Faq";
 interface HomeProps {
   searchQuery: string;
   onClearSearch: () => void;
+  selectedCategory?: string;
+  onCategoryChange?: (category: string) => void;
 }
 
-const Home: React.FC<HomeProps> = ({ searchQuery, onClearSearch }) => {
+const Home: React.FC<HomeProps> = ({
+  searchQuery,
+  onClearSearch,
+  selectedCategory,
+  onCategoryChange,
+}) => {
   return (
     <main>
       <Hero />
 
-      {/* Pasamos el searchQuery y la función para limpiarlo al catálogo */}
-      <Catalogo 
-        searchQuery={searchQuery} 
-        onClearSearch={onClearSearch} 
+      <Catalogo
+        searchQuery={searchQuery}
+        onClearSearch={onClearSearch}
+        selectedCategory={selectedCategory}
+        onCategoryChange={onCategoryChange}
       />
 
       <Comprar />
