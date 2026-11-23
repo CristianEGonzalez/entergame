@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import postsData from '../data/instagramPosts.json';
 import enterGameLogo from '../assets/EnterGameLogo.png';
 
 interface Post {
-  id: string;
+  id: number | string;
   permalink: string;
   imageUrl: string;
   caption: string;
@@ -11,29 +10,38 @@ interface Post {
 }
 
 export const InstagramCarousel: React.FC = () => {
+  const [posts, setPosts] = useState<Post[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const posts: Post[] = postsData as Post[];
+  const [loading, setLoading] = useState(true);
 
-  if (!posts || posts.length === 0) return null;
+  useEffect(() => {
+    const fetchPosts = async () => {
+      const scriptUrl = import.meta.env.VITE_GOOGLE_SCRIPT_URL;
 
-  const currentPost = posts[currentIndex];
+      if (!scriptUrl) {
+        console.error('Falta configurar VITE_GOOGLE_SCRIPT_URL en las variables de entorno.');
+        setLoading(false);
+        return;
+      }
 
-  const badgeConfig = {
-    sorteo: { text: '¡GRAN SORTEO!', bg: 'bg-brand-red text-white' },
-    preventa: { text: '¡PREVENTA ABIERTA!', bg: 'bg-brand-cyan text-gray-900' },
-    novedad: { text: '¡NOVEDAD!', bg: 'bg-purple-600 text-white' },
-  };
+      try {
+        const separator = scriptUrl.includes('?') ? '&' : '?';
+        const response = await fetch(`${scriptUrl}${separator}sheet=IG_Posts`);
+        const data = await response.json();
 
-  const currentBadge = badgeConfig[currentPost.mediaType] || badgeConfig.preventa;
+        if (Array.isArray(data)) {
+          setPosts(data);
+        }
+      } catch (error) {
+        console.error('Error al cargar posts desde Google Sheets:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const handlePrev = () => {
-    setCurrentIndex((prev) => (prev === 0 ? posts.length - 1 : prev - 1));
-  };
-
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev === posts.length - 1 ? 0 : prev + 1));
-  };
+    fetchPosts();
+  }, []);
 
   // Efecto para el cambio automático cada 5 segundos
   useEffect(() => {
@@ -46,11 +54,32 @@ export const InstagramCarousel: React.FC = () => {
     return () => clearInterval(interval);
   }, [posts.length, isPaused]);
 
+  if (loading || !posts || posts.length === 0) return null;
+
+  const currentPost = posts[currentIndex];
+
+  const badgeConfig = {
+    sorteo: { text: '¡GRAN SORTEO!', bg: 'bg-brand-red text-white' },
+    preventa: { text: '¡PREVENTA ABIERTA!', bg: 'bg-brand-cyan text-gray-900' },
+    novedad: { text: '¡NOVEDAD!', bg: 'bg-purple-600 text-white' },
+  };
+
+  const normalizedType = (currentPost.mediaType?.toLowerCase().trim() as keyof typeof badgeConfig) || 'preventa';
+  const currentBadge = badgeConfig[normalizedType] || badgeConfig.preventa;
+
+  const handlePrev = () => {
+    setCurrentIndex((prev) => (prev === 0 ? posts.length - 1 : prev - 1));
+  };
+
+  const handleNext = () => {
+    setCurrentIndex((prev) => (prev === posts.length - 1 ? 0 : prev + 1));
+  };
+
   return (
     <div 
       className="flex w-full flex-col items-center justify-center lg:justify-end"
-      onMouseEnter={() => setIsPaused(true)}  // Pausa cuando el usuario pasa el mouse
-      onMouseLeave={() => setIsPaused(false)} // Reanuda cuando el usuario saca el mouse
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
     >
       {/* Contenedor de la Tarjeta */}
       <div className="relative w-full max-w-105 overflow-hidden rounded-2xl bg-white shadow-2xl border border-gray-100 transition-all duration-300">
@@ -112,7 +141,7 @@ export const InstagramCarousel: React.FC = () => {
         </div>
       </div>
 
-      {/* Controles del Carrusel (También sirven para cambiar manualmente) */}
+      {/* Controles del Carrusel */}
       {posts.length > 1 && (
         <div className="mt-4 flex items-center gap-4">
           <button 
