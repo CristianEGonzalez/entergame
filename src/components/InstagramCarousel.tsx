@@ -6,7 +6,7 @@ interface Post {
   permalink: string;
   imageUrl: string;
   caption: string;
-  mediaType: 'sorteo' | 'preventa' | 'novedad';
+  mediaType: 'sorteo' | 'preventa' | 'novedad' | 'oferta';
 }
 
 export const InstagramCarousel: React.FC = () => {
@@ -59,9 +59,10 @@ export const InstagramCarousel: React.FC = () => {
   const currentPost = posts[currentIndex];
 
   const badgeConfig = {
-    sorteo: { text: '¡GRAN SORTEO!', bg: 'bg-brand-red text-white' },
-    preventa: { text: '¡PREVENTA ABIERTA!', bg: 'bg-brand-cyan text-gray-900' },
+    sorteo: { text: 'SORTEO!', bg: 'bg-brand-red text-white' },
+    preventa: { text: '¡PREVENTA!', bg: 'bg-brand-cyan text-gray-900' },
     novedad: { text: '¡NOVEDAD!', bg: 'bg-purple-600 text-white' },
+    oferta: { text: 'OFERTA', bg: 'bg-green-600 text-white'}
   };
 
   const normalizedType = (currentPost.mediaType?.toLowerCase().trim() as keyof typeof badgeConfig) || 'preventa';
