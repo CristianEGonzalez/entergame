@@ -14,7 +14,7 @@ interface Product {
   category?: string;
   platform?: string;
   description?: string;
-  offert?: string | number;       // Ej: "20%" o 20
+  offert?: string | number; // Ej: "20%" o 20
   discountPrice?: string | number; // Ej: "$147,604" o el valor calculado
 }
 
@@ -25,12 +25,7 @@ interface CatalogoProps {
   onCategoryChange?: (category: string) => void;
 }
 
-const Catalogo: React.FC<CatalogoProps> = ({
-  searchQuery = "",
-  onClearSearch,
-  selectedCategory,
-  onCategoryChange,
-}) => {
+const Catalogo: React.FC<CatalogoProps> = ({ searchQuery = "", onClearSearch, selectedCategory, onCategoryChange }) => {
   const [contactOpen, setContactOpen] = useState<boolean>(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -61,7 +56,7 @@ const Catalogo: React.FC<CatalogoProps> = ({
       setTempPlatform(platform);
       scrollToCatalogoTop();
     },
-    [scrollToCatalogoTop]
+    [scrollToCatalogoTop],
   );
 
   useEffect(() => {
@@ -153,18 +148,10 @@ const Catalogo: React.FC<CatalogoProps> = ({
     return (hasStock || isPreventaOrPedido || hasOffert) && product.title && product.title.trim() !== "";
   });
 
-  const availablePlatforms = Array.from(
-    new Set(
-      validProducts
-        .map((p) => p.platform?.trim())
-        .filter((platform): platform is string => Boolean(platform && platform !== ""))
-    )
-  );
+  const availablePlatforms = Array.from(new Set(validProducts.map((p) => p.platform?.trim()).filter((platform): platform is string => Boolean(platform && platform !== ""))));
 
   const filteredProducts = validProducts.filter((product) => {
-    const matchesPlatform =
-      appliedPlatform === "Todas" ||
-      (product.platform || "").trim().toLowerCase() === appliedPlatform.toLowerCase();
+    const matchesPlatform = appliedPlatform === "Todas" || (product.platform || "").trim().toLowerCase() === appliedPlatform.toLowerCase();
 
     const productCat = (product.category || "").trim().toLowerCase();
     const hasOffert = product.offert !== undefined && product.offert !== null && product.offert !== "";
@@ -178,10 +165,7 @@ const Catalogo: React.FC<CatalogoProps> = ({
       matchesCategory = productCat === appliedCategory.toLowerCase();
     }
 
-    const matchesSearch =
-      !searchQuery ||
-      searchQuery.trim() === "" ||
-      product.title.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = !searchQuery || searchQuery.trim() === "" || product.title.toLowerCase().includes(searchQuery.toLowerCase());
 
     return matchesPlatform && matchesCategory && matchesSearch;
   });
@@ -232,7 +216,7 @@ const Catalogo: React.FC<CatalogoProps> = ({
     <>
       <section id="catalogo" className="relative w-full bg-[#201229] px-4 py-24 font-sans lg:px-8">
         <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-40">
-          <div className="absolute inset-0 bg-linear-to-b from-transparent via-brand-purple/20 to-transparent bg-size-[100%_800px]" />
+          <div className="via-brand-purple/20 absolute inset-0 bg-linear-to-b from-transparent to-transparent bg-size-[100%_800px]" />
         </div>
 
         <div
@@ -247,9 +231,7 @@ const Catalogo: React.FC<CatalogoProps> = ({
         />
 
         <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center">
-          <span className="mb-4 inline-block w-fit rounded-full border border-red-100 bg-red-50 px-5 py-2 text-xs font-bold tracking-widest text-red-600 uppercase shadow-sm sm:text-sm">
-            🔥 Catálogo Oficial
-          </span>
+          <span className="mb-4 inline-block w-fit rounded-full border border-red-100 bg-red-50 px-5 py-2 text-xs font-bold tracking-widest text-red-600 uppercase shadow-sm sm:text-sm">🔥 Catálogo Oficial</span>
 
           <h2 className="mb-4 text-center text-3xl leading-tight font-black tracking-tight text-gray-900 md:text-5xl">
             <span className="text-brand-cyan font-orbitron font-black">Enter</span>
@@ -257,52 +239,39 @@ const Catalogo: React.FC<CatalogoProps> = ({
           </h2>
 
           {searchQuery && searchQuery.trim() !== "" && (
-            <div className="mb-8 flex items-center justify-between bg-red-50 border border-red-200 px-6 py-3 rounded-2xl w-full max-w-3xl text-xs text-red-700 font-semibold shadow-2xs">
-              <span>Resultados para la búsqueda: &quot;<strong>{searchQuery}</strong>&quot;</span>
+            <div className="mb-8 flex w-full max-w-3xl items-center justify-between rounded-2xl border border-red-200 bg-red-50 px-6 py-3 text-xs font-semibold text-red-700 shadow-2xs">
+              <span>
+                Resultados para la búsqueda: &quot;<strong>{searchQuery}</strong>&quot;
+              </span>
               {onClearSearch && (
-                <button onClick={onClearSearch} className="hover:underline font-bold ml-4 cursor-pointer">
+                <button onClick={onClearSearch} className="ml-4 cursor-pointer font-bold hover:underline">
                   ✕ Limpiar búsqueda
                 </button>
               )}
             </div>
           )}
 
-          <div className="w-full flex flex-col lg:flex-row gap-8 items-start">
-            <aside className="hidden lg:flex w-72 shrink-0 bg-gray-50/95 border border-gray-200/80 rounded-lg p-6 shadow-xs sticky top-24 flex-col max-h-[calc(100vh-7rem)] overflow-y-auto">
-              <CatalogFilters
-                {...sharedFilterProps}
-                isMobile={false}
-                setTempCategory={(cat) => handleDesktopSelect(cat, appliedPlatform)}
-                setTempPlatform={(plat) => handleDesktopSelect(appliedCategory, plat)}
-              />
+          <div className="flex w-full flex-col items-start gap-8 lg:flex-row">
+            <aside className="sticky top-24 hidden max-h-[calc(100vh-11rem)] w-72 shrink-0 flex-col overflow-y-auto rounded-lg border border-gray-200/80 bg-gray-50/95 p-6 shadow-xs lg:top-36 lg:flex">
+              <CatalogFilters {...sharedFilterProps} isMobile={false} setTempCategory={(cat) => handleDesktopSelect(cat, appliedPlatform)} setTempPlatform={(plat) => handleDesktopSelect(appliedCategory, plat)} />
             </aside>
 
-            <div className="grow w-full">
-              <div className="flex items-center justify-between bg-gray-50/60 border border-gray-100 rounded-2xl px-5 py-3 mb-8">
+            <div className="w-full grow">
+              <div className="mb-8 flex items-center justify-between rounded-2xl border border-gray-100 bg-gray-50/60 px-5 py-3">
                 <span className="text-xs font-medium text-gray-500">
                   Mostrando <strong className="text-gray-900">{filteredProducts.length}</strong> artículos
                 </span>
 
                 <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => setIsMobileFilterOpen(true)}
-                    className="lg:hidden flex items-center gap-1.5 bg-gray-900 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm cursor-pointer"
-                  >
+                  <button onClick={() => setIsMobileFilterOpen(true)} className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-gray-900 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm lg:hidden">
                     <span>🔍</span> Filtrar Categoría
-                    {appliedCategory !== "todas" && (
-                      <span className="w-2 h-2 rounded-full bg-red-500"></span>
-                    )}
+                    {appliedCategory !== "todas" && <span className="h-2 w-2 rounded-full bg-red-500"></span>}
                   </button>
 
-                  <div className="hidden sm:flex items-center gap-2">
+                  <div className="hidden items-center gap-2 sm:flex">
                     <span className="text-xs text-gray-400">Filtro aplicado:</span>
-                    <span className="text-xs font-bold bg-white border border-gray-200 px-3 py-1 rounded-full text-red-600 shadow-2xs">
-                      {appliedCategory === "todas"
-                        ? "General"
-                        : appliedCategory === "oferta"
-                        ? "Ofertas Especiales"
-                        : appliedCategory}{" "}
-                      {appliedPlatform !== "Todas" ? `• ${appliedPlatform}` : ""}
+                    <span className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-bold text-red-600 shadow-2xs">
+                      {appliedCategory === "todas" ? "General" : appliedCategory === "oferta" ? "Ofertas Especiales" : appliedCategory} {appliedPlatform !== "Todas" ? `• ${appliedPlatform}` : ""}
                     </span>
                   </div>
                 </div>
@@ -311,20 +280,13 @@ const Catalogo: React.FC<CatalogoProps> = ({
               {loading ? (
                 <div className="flex flex-col items-center justify-center py-24">
                   <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-red-600 border-t-transparent"></div>
-                  <p className="font-medium text-gray-500 text-sm">Cargando catálogo en tiempo real...</p>
+                  <p className="text-sm font-medium text-gray-500">Cargando catálogo en tiempo real...</p>
                 </div>
               ) : filteredProducts.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-24 text-center bg-gray-50/50 rounded-3xl border border-dashed border-gray-200">
-                  <p className="text-base font-semibold text-gray-700 mb-2">
-                    No se encontraron productos con estos filtros o búsqueda.
-                  </p>
-                  <p className="text-xs text-gray-400 mb-6">
-                    Probá seleccionando otras categorías o limpiando la búsqueda.
-                  </p>
-                  <button
-                    onClick={handleResetFilters}
-                    className="bg-gray-900 text-white font-bold text-xs px-6 py-3 rounded-xl shadow-md hover:bg-black transition-all cursor-pointer"
-                  >
+                <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-gray-200 bg-gray-50/50 py-24 text-center">
+                  <p className="mb-2 text-base font-semibold text-gray-700">No se encontraron productos con estos filtros o búsqueda.</p>
+                  <p className="mb-6 text-xs text-gray-400">Probá seleccionando otras categorías o limpiando la búsqueda.</p>
+                  <button onClick={handleResetFilters} className="cursor-pointer rounded-xl bg-gray-900 px-6 py-3 text-xs font-bold text-white shadow-md transition-all hover:bg-black">
                     Restablecer filtros
                   </button>
                 </div>
@@ -338,16 +300,14 @@ const Catalogo: React.FC<CatalogoProps> = ({
                         cat.items.length > 0 && (
                           <div key={cat.title} className="mb-14 w-full">
                             <div className="mb-6 flex items-center justify-between border-b border-gray-100 pb-3">
-                              <h3 className="text-lg font-bold tracking-tight text-white text-shadow-lg text-shadow-brand-magenta flex items-center gap-2">
+                              <h3 className="text-shadow-brand-magenta flex items-center gap-2 text-lg font-bold tracking-tight text-white text-shadow-lg">
                                 <span>{cat.icon}</span> {cat.title}
                               </h3>
-                              <span className="text-xs font-semibold text-gray-400">
-                                {cat.items.length} disponibles
-                              </span>
+                              <span className="text-xs font-semibold text-gray-400">{cat.items.length} disponibles</span>
                             </div>
                             <ProductGrid items={cat.items} onSelectProduct={handleSelectProduct} />
                           </div>
-                        )
+                        ),
                     )
                   )}
                 </div>
@@ -355,19 +315,12 @@ const Catalogo: React.FC<CatalogoProps> = ({
             </div>
           </div>
 
-          <div className="mt-16 flex w-full flex-col items-center justify-between gap-6 rounded-3xl border border-gray-100 bg-gray-50/60 p-8 md:flex-row md:p-10 md:text-left text-center">
+          <div className="mt-16 flex w-full flex-col items-center justify-between gap-6 rounded-3xl border border-gray-100 bg-gray-50/60 p-8 text-center md:flex-row md:p-10 md:text-left">
             <div>
-              <h3 className="mb-2 text-xl font-bold tracking-tight text-gray-900 md:text-2xl">
-                ¿No encontrás lo que buscás?
-              </h3>
-              <p className="max-w-xl text-sm md:text-base font-normal text-gray-600">
-                Traemos productos a pedido todas las semanas. Escribinos para consultar por lo que quieras que nosotros nos encargamos.
-              </p>
+              <h3 className="mb-2 text-xl font-bold tracking-tight text-gray-900 md:text-2xl">¿No encontrás lo que buscás?</h3>
+              <p className="max-w-xl text-sm font-normal text-gray-600 md:text-base">Traemos productos a pedido todas las semanas. Escribinos para consultar por lo que quieras que nosotros nos encargamos.</p>
             </div>
-            <button
-              onClick={() => setContactOpen(true)}
-              className="shrink-0 transform rounded-xl bg-gray-900 px-8 py-3.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-black cursor-pointer"
-            >
+            <button onClick={() => setContactOpen(true)} className="shrink-0 transform cursor-pointer rounded-xl bg-gray-900 px-8 py-3.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-black">
               Consultar Stock
             </button>
           </div>
@@ -375,29 +328,21 @@ const Catalogo: React.FC<CatalogoProps> = ({
       </section>
 
       {isCatalogInView && !isMobileFilterOpen && (
-        <div className="lg:hidden fixed bottom-6 right-6 z-50 animate-in fade-in duration-300">
-          <button
-            onClick={() => setIsMobileFilterOpen(true)}
-            className="flex items-center gap-2 bg-gray-900 text-white px-5 py-3.5 rounded-full text-xs font-bold shadow-xl hover:bg-black transition-transform active:scale-95 cursor-pointer"
-          >
+        <div className="animate-in fade-in fixed right-6 bottom-6 z-50 duration-300 lg:hidden">
+          <button onClick={() => setIsMobileFilterOpen(true)} className="flex cursor-pointer items-center gap-2 rounded-full bg-gray-900 px-5 py-3.5 text-xs font-bold text-white shadow-xl transition-transform hover:bg-black active:scale-95">
             <span className="text-base">🔍</span> Filtrar Categoría
-            {(appliedPlatform !== "Todas" || appliedCategory !== "todas") && (
-              <span className="w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white"></span>
-            )}
+            {(appliedPlatform !== "Todas" || appliedCategory !== "todas") && <span className="h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white"></span>}
           </button>
         </div>
       )}
 
       {isMobileFilterOpen && (
-        <div className="fixed inset-0 z-9999 flex justify-start bg-black/30 backdrop-blur-2xs transition-opacity">
-          <div className="w-1/2 min-w-65 max-w-sm bg-white h-full p-6 overflow-y-auto shadow-2xl animate-in slide-in-from-left duration-300 flex flex-col justify-between">
+        <div className="backdrop-blur-2xs fixed inset-0 z-9999 flex justify-start bg-black/30 transition-opacity">
+          <div className="animate-in slide-in-from-left flex h-full w-1/2 max-w-sm min-w-65 flex-col justify-between overflow-y-auto bg-white p-6 shadow-2xl duration-300">
             <div>
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-gray-900 text-sm">Filtrar catálogo</h3>
-                <button
-                  onClick={() => setIsMobileFilterOpen(false)}
-                  className="text-gray-400 hover:text-gray-700 font-bold p-1.5 bg-gray-100 rounded-full text-xs cursor-pointer"
-                >
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-sm font-bold text-gray-900">Filtrar catálogo</h3>
+                <button onClick={() => setIsMobileFilterOpen(false)} className="cursor-pointer rounded-full bg-gray-100 p-1.5 text-xs font-bold text-gray-400 hover:text-gray-700">
                   ✕
                 </button>
               </div>
@@ -408,11 +353,7 @@ const Catalogo: React.FC<CatalogoProps> = ({
         </div>
       )}
 
-      <ProductModal
-        isOpen={isProductModalOpen}
-        onClose={() => setIsProductModalOpen(false)}
-        product={selectedProduct}
-      />
+      <ProductModal isOpen={isProductModalOpen} onClose={() => setIsProductModalOpen(false)} product={selectedProduct} />
 
       <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
     </>
