@@ -407,6 +407,10 @@ const RuletaNavidena: React.FC = () => {
             Especial Fiestas <span className="font-orbitron text-brand-cyan font-bold">Enter</span>
             <span className="font-orbitron text-brand-magenta font-bold">Game</span> — ¡Girá y llevate tu cupón!
           </p>
+          <p className="mt-0.5 text-xs font-semibold text-red-300 sm:text-sm">
+            «En consolas, el descuento tiene un tope del 10 %»
+          </p>
+
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
