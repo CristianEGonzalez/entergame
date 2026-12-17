@@ -42,7 +42,7 @@ const PREMIOS_NAVIDENOS: PremioSegmento[] = [
     shortLabel: "10% OFF",
     color: "#e11d48", // rojo frambuesa vibrante
     textColor: "#ffffff",
-    weight: 14,
+    weight: 15,
   },
   {
     id: 4,
@@ -50,7 +50,7 @@ const PREMIOS_NAVIDENOS: PremioSegmento[] = [
     shortLabel: "$ 7.500",
     color: "#7c3aed", // violeta
     textColor: "#ffffff",
-    weight: 24,
+    weight: 25,
   },
   {
     id: 5,
@@ -58,7 +58,7 @@ const PREMIOS_NAVIDENOS: PremioSegmento[] = [
     shortLabel: "ENVÍO GRATIS",
     color: "#f906f2", // brand-magenta
     textColor: "#ffffff",
-    weight: 16,
+    weight: 15,
   },
   {
     id: 6,
@@ -74,7 +74,7 @@ const PREMIOS_NAVIDENOS: PremioSegmento[] = [
     shortLabel: "15% OFF",
     color: "#f59e0b", // dorado VIP (muy baja probabilidad)
     textColor: "#ffffff",
-    weight: 2,
+    weight: 1,
   },
 ];
 
