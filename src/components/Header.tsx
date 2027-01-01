@@ -89,6 +89,18 @@ const Header: React.FC<HeaderProps> = ({ onSearchSubmit, onCategorySelect }) => 
     }
   };
 
+  const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>): void => {
+    document.body.style.overflow = "";
+    setMenuOpen(false);
+    setMobileSearchOpen(false);
+    setCatalogDropdownOpen(false);
+
+    if (location.pathname === "/") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    }
+  };
+
   const handleMobileContact = (): void => {
     document.body.style.overflow = "";
     setMenuOpen(false);
@@ -156,7 +168,7 @@ const Header: React.FC<HeaderProps> = ({ onSearchSubmit, onCategorySelect }) => 
         {/* Logo Area + SearchBar de Desktop */}
         <div className="flex grow items-center gap-4 2xl:grow-0">
           <div className="relative z-50 flex shrink-0 items-center gap-2.5 tracking-tighter">
-            <Link to="/" onClick={(e) => handleNavClick(e, "inicio")} className="flex items-center gap-2">
+            <Link to="/" onClick={handleLogoClick} className="flex items-center gap-2">
               <img src={enterGameIcon} alt="EnterGame Icon" className="h-9 w-9 object-contain" />
               <h4 className="font-orbitron text-brand-cyan text-2xl font-black transition-all duration-300 hover:scale-[1.02]">
                 Enter<span className="text-brand-magenta">Game</span>
